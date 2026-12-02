@@ -1,17 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CHAPTERS, EVENT, MEDIA } from "@/content";
+import { CHAPTERS, EVENT, MEDIA, type ChapterId } from "@/content";
 import { useChapterNav } from "@/lib/useChapterNav";
 import { Countdown } from "./Countdown";
+import { Film } from "./Film";
 import { HeroCopy } from "./HeroCopy";
-import { Invitation } from "./invitation/Invitation";
-import { Lineup } from "./Lineup";
+import { LineupIntro, LineupPage, lineupPages, pageId } from "./Lineup";
 import { MediaFrame } from "./MediaFrame";
+import { AllAccess } from "./pass/AllAccess";
+import { RetroMic } from "./RetroMic";
 import { RevealText } from "./RevealText";
 import { Stage } from "./Stage";
 
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
+/** Index of a chapter in the side rail (several screens can share one). */
+const rail = (id: ChapterId) => CHAPTERS.findIndex((c) => c.id === id);
 
 export function Experience() {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -19,6 +23,16 @@ export function Experience() {
   // Assume sealed until mounted: keeps the page inert behind the entrance.
   const [sealed, setSealed] = useState(true);
   const goTo = useChapterNav();
+  const pages = lineupPages();
+  // The film owns the whole screen: chrome steps back while it's on.
+  const onFilm = active === rail("film");
+
+  /** Jump to a section by id (rail, programme entries). */
+  const goToId = (id: string) => {
+    const list = Array.from(document.querySelectorAll<HTMLElement>("[data-chapter]"));
+    const i = list.findIndex((el) => el.id === id);
+    if (i >= 0) goTo(i);
+  };
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read the pre-paint entrance flag set in <head>
@@ -41,8 +55,8 @@ export function Experience() {
         const r = el.getBoundingClientRect();
         if (r.top <= mid && r.bottom > mid && i !== current) {
           current = i;
-          setActive(i);
-          if (stage) stage.dataset.scene = el.dataset.chapter;
+          setActive(Number(el.dataset.rail ?? 0));
+          if (stage) stage.dataset.scene = el.dataset.scene ?? el.dataset.chapter;
         }
         if (!reduce.matches) {
           // 0 when the chapter is framed; ±1 one viewport away.
@@ -85,89 +99,72 @@ export function Experience() {
   return (
     <>
       <Stage ref={stageRef} />
-      {sealed && <Invitation onOpened={() => setSealed(false)} />}
+      {sealed && <AllAccess onOpened={() => setSealed(false)} />}
 
-      <header className="masthead" inert={sealed}>
+      <header className="masthead" inert={sealed} data-hidden={onFilm || undefined}>
         <button type="button" className="masthead__brand" onClick={() => goTo(0)}>
           The Voice / Duets
         </button>
-        <span className="masthead__meta">Year-end holiday party · 2026</span>
       </header>
 
-      <nav className="rail" aria-label="Chapters" inert={sealed}>
+      <nav className="rail" aria-label="Chapters" inert={sealed} data-hidden={onFilm || undefined}>
         {CHAPTERS.map((c, i) => (
           <button
             key={c.id}
             type="button"
             aria-current={active === i ? "step" : undefined}
-            aria-label={`${c.index} — ${c.label}`}
-            onClick={() => goTo(i)}
+            aria-label={c.label}
+            onClick={() => goToId(c.id)}
           >
-            <span className="rail__label">
-              {c.index} · {c.label}
-            </span>
+            <span className="rail__label">{c.label}</span>
             <span className="rail__line" />
           </button>
         ))}
       </nav>
 
       <main inert={sealed}>
-        {/* 00 — Prologue */}
-        <section className="chapter" id="prologue" data-chapter="prologue" aria-label="The Voice of Schulte Group">
+        {/* I — Opening title: type only, centred where the pass rose away */}
+        <section className="chapter" id="prologue" data-chapter="prologue" data-rail={rail("prologue")} aria-label="The Voice of Schulte Group">
           <div className="chapter__inner hero">
-            <div className="hero__copy">
-              <HeroCopy />
-            </div>
-            <div className="hero__media" data-reveal style={d(450)}>
-              <MediaFrame
-                mediaKey={MEDIA.logoReveal.key}
-                src={MEDIA.logoReveal.src}
-                title={MEDIA.logoReveal.title}
-                description={MEDIA.logoReveal.description}
-                spotlight
-                className="frame--hero"
-              />
-            </div>
+            <HeroCopy />
           </div>
-          <button type="button" className="cue" onClick={() => goTo(1)} data-reveal style={d(1100)}>
-            Scroll to explore
-            <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-              <path d="M6 1.5v8.5M2.5 6.8 6 10.2l3.5-3.4" fill="none" stroke="currentColor" strokeWidth="1.1" />
+          <button type="button" className="cue" aria-label="Next" onClick={() => goTo(1)} data-reveal style={d(1300)}>
+            <svg viewBox="0 0 12 20" width="12" height="20" aria-hidden="true">
+              <path d="M6 1v17M2 14l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1" />
             </svg>
           </button>
         </section>
 
-        {/* 01 — A first glimpse */}
-        <section className="chapter" id="glimpse" data-chapter="glimpse" aria-label="A first glimpse">
-          <div className="chapter__inner glimpse">
-            <header>
-              <p className="eyebrow" data-reveal>
-                01 / A first glimpse
-              </p>
-              <RevealText className="h2 glimpse__title" text="It started with a hint." delay={120} />
-            </header>
-            <div className="glimpse__body">
-              <div className="fit fit--wide" data-reveal style={d(480)}>
-                <MediaFrame
-                  mediaKey={MEDIA.teaser.key}
-                  src={MEDIA.teaser.src}
-                  title={MEDIA.teaser.title}
-                  description={MEDIA.teaser.description}
-                />
-              </div>
-              <p className="lead glimpse__lead" data-reveal style={d(760)}>
+        {/* II — First reveal: the logo film, edge to edge, playing as it arrives */}
+        <section className="chapter chapter--film" id="film" data-chapter="film" data-rail={rail("film")} aria-label={MEDIA.logoReveal.title}>
+          <div className="chapter__inner">
+            <Film media={MEDIA.logoReveal} />
+          </div>
+          <button type="button" className="cue" aria-label="Next" onClick={() => goTo(2)}>
+            <svg viewBox="0 0 12 20" width="12" height="20" aria-hidden="true">
+              <path d="M6 1v17M2 14l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1" />
+            </svg>
+          </button>
+        </section>
+
+        {/* III — The hint: last week's teaser */}
+        <section className="chapter" id="glimpse" data-chapter="glimpse" data-rail={rail("glimpse")} aria-label="A first glimpse">
+          <div className="chapter__inner split">
+            <header className="split__copy">
+              <RevealText className="h2 split__title" text="It started with a hint." delay={120} />
+              <p className="lead split__lead" data-reveal style={d(620)}>
                 Last week, we gave you a glimpse. Now, the story continues.
               </p>
+            </header>
+            <div className="fit fit--wide split__media" data-reveal style={d(380)}>
+              <MediaFrame media={MEDIA.teaser} />
             </div>
           </div>
         </section>
 
-        {/* 02 — The twist */}
-        <section className="chapter" id="twist" data-chapter="twist" aria-label="The twist">
+        {/* IV — The twist */}
+        <section className="chapter" id="twist" data-chapter="twist" data-rail={rail("twist")} aria-label="The twist">
           <div className="chapter__inner twist">
-            <p className="eyebrow" data-reveal>
-              02 / The twist
-            </p>
             <RevealText className="display twist__title" text={"Something is\ndifferent this\nyear."} delay={150} stagger={95} />
             <p className="lead lead--bright twist__lead">
               <span data-reveal style={d(950)}>
@@ -177,75 +174,68 @@ export function Experience() {
                 Two voices. One stage.
               </span>
             </p>
+            {/* Two mics, one under each beam, leaning into the same pool of light */}
+            <div className="twist__mics" aria-hidden="true">
+              <div className="mic mic--l" style={d(850)}>
+                <span className="mic__glow" />
+                <RetroMic id="mic-l" side="left" />
+              </div>
+              <div className="mic mic--r" style={d(1050)}>
+                <span className="mic__glow" />
+                <RetroMic id="mic-r" side="right" />
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* 03 — Counting down */}
-        <section className="chapter" id="countdown" data-chapter="countdown" aria-label="Counting down">
+        {/* V — The mystery reveal, which hands straight over to the line-up */}
+        <section className="chapter" id="reveal" data-chapter="reveal" data-rail={rail("reveal")} aria-label="The reveal">
+          <div className="chapter__inner split split--flip">
+            <div className="split__copy">
+              <RevealText className="h2 split__title" text="Who will share the spotlight?" delay={120} />
+              <p className="lead split__lead" data-reveal style={d(700)}>
+                The wait is over. Meet the voices behind the mystery.
+              </p>
+            </div>
+            <div className="fit fit--wide split__media" data-reveal style={d(400)}>
+              <MediaFrame media={MEDIA.mysteryReveal} />
+            </div>
+          </div>
+        </section>
+
+        {/* VI — The voices: programme, then two pairs per screen */}
+        <section className="chapter" id="voices" data-chapter="voices" data-rail={rail("voices")} aria-label="The line-up">
+          <LineupIntro onJump={goToId} />
+        </section>
+        {pages.map((_, p) => (
+          <section
+            key={p}
+            className="chapter"
+            id={pageId(p)}
+            data-chapter={pageId(p)}
+            data-rail={rail("voices")}
+            data-scene={p % 2 === 0 ? "lineup-a" : "lineup-b"}
+            aria-label={`The line-up, part ${p + 1} of ${pages.length}`}
+          >
+            <LineupPage index={p} pages={pages} />
+          </section>
+        ))}
+
+        {/* VII — Anticipation: now you know who, here is when */}
+        <section className="chapter" id="countdown" data-chapter="countdown" data-rail={rail("countdown")} aria-label="Counting down">
           <div className="chapter__inner night">
-            <p className="eyebrow" data-reveal>
-              03 / Counting down
-            </p>
             <RevealText className="h2" text="The night is coming." delay={100} />
             <Countdown />
           </div>
         </section>
 
-        {/* 04 — The reveal */}
-        <section className="chapter" id="reveal" data-chapter="reveal" aria-label="The reveal">
-          <div className="chapter__inner spotlight">
-            <div className="spotlight__copy">
-              <p className="eyebrow" data-reveal>
-                04 / The reveal
-              </p>
-              <RevealText className="h2 spotlight__title" text="Who will share the spotlight?" delay={120} />
-              <p className="lead spotlight__lead" data-reveal style={d(700)}>
-                The wait is over. Meet the voices behind the mystery.
-              </p>
-            </div>
-            <div className="fit fit--wide spotlight__media" data-reveal style={d(400)}>
-              <MediaFrame
-                mediaKey={MEDIA.mysteryReveal.key}
-                src={MEDIA.mysteryReveal.src}
-                title={MEDIA.mysteryReveal.title}
-                description={MEDIA.mysteryReveal.description}
-              />
-            </div>
-          </div>
-        </section>
-
-        {/* 05 — The voices */}
-        <section className="chapter" id="voices" data-chapter="voices" aria-label="The line-up">
-          <div className="chapter__inner voices">
-            <Lineup
-              intro={
-                <>
-                  <p className="eyebrow" data-reveal>
-                    05 / The voices
-                  </p>
-                  <RevealText className="h2 voices__title" text="The line-up." delay={100} />
-                  <p className="lead voices__lead" data-reveal style={d(420)}>
-                    Meet our duets.
-                  </p>
-                </>
-              }
-            />
-          </div>
-        </section>
-
-        {/* 06 — Finale */}
-        <section className="chapter chapter--finale" id="finale" data-chapter="finale" aria-label="Finale">
+        {/* VIII — Finale: bookends the opening title */}
+        <section className="chapter chapter--finale" id="finale" data-chapter="finale" data-rail={rail("finale")} aria-label="Finale">
           <div className="chapter__inner finale">
-            <p className="eyebrow" data-reveal>
-              The Voice of Schulte Group — Duets
-            </p>
             <RevealText className="display finale__title" text={"Two voices. One\nunforgettable night."} delay={150} stagger={90} />
             <span className="finale__rule" data-reveal style={d(900)} />
             <p className="lead lead--bright" data-reveal style={d(1050)}>
               See you on {EVENT.shortDate}.
-            </p>
-            <p className="micro micro--strong finale__end" data-reveal style={d(1350)}>
-              End of the stage
             </p>
           </div>
           <footer className="finale__footer">The Voice of Schulte Group — Duets</footer>

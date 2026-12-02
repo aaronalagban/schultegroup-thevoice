@@ -185,25 +185,32 @@
    Scenes — where the lights point in each chapter
    ========================================================================== */
 
-/* 00 Prologue: two thin diagonal streaks behind the title */
+/* I Opening title: the pass's single shaft fans open over the title card */
 .stage[data-scene="prologue"] {
-  --wx: 72vw; --wy: 30vh; --ws: 0.9; --wo: 0.75;
+  --wx: 50vw; --wy: 44vh; --ws: 1; --wo: 0.8;
+  --px: 50vw; --py: 52vh; --ps: 1.1; --po: 0.35;
+}
+.stage[data-scene="prologue"] .beam--a { --x: 50vw; --r: 17deg; --o: 0.6; }
+.stage[data-scene="prologue"] .beam--b { --x: 50vw; --r: -17deg; --o: 0.6; }
+.stage[data-scene="prologue"] .beam--c { --x: 50vw; --r: 0deg; --o: 0.18; }
+
+/* II First look: house lights out while the film plays */
+.stage[data-scene="film"] {
+  --wx: 50vw; --wy: 50vh; --ws: 1.2; --wo: 0.4;
   --po: 0;
 }
-.stage[data-scene="prologue"] .beam--a { --x: 60vw; --r: 19deg; --o: 0.75; }
-.stage[data-scene="prologue"] .beam--b { --x: 104vw; --r: 21deg; --o: 0.45; }
-.stage[data-scene="prologue"] .beam--c { --x: 30vw; --r: 12deg; --o: 0; }
+.stage[data-scene="film"] .beam { --o: 0; }
 
-/* 01 Glimpse: lights lower and part, framing the teaser */
+/* III Glimpse: the light moves right, onto the teaser */
 .stage[data-scene="glimpse"] {
-  --wx: 50vw; --wy: 62vh; --ws: 1.1; --wo: 0.6;
-  --px: 50vw; --py: 96vh; --ps: 1.2; --po: 0.35;
+  --wx: 64vw; --wy: 56vh; --ws: 1.05; --wo: 0.65;
+  --px: 64vw; --py: 66vh; --ps: 1.1; --po: 0.4;
 }
-.stage[data-scene="glimpse"] .beam--a { --x: 14vw; --r: -20deg; --o: 0.4; }
-.stage[data-scene="glimpse"] .beam--b { --x: 88vw; --r: 20deg; --o: 0.4; }
-.stage[data-scene="glimpse"] .beam--c { --x: 50vw; --r: 0deg; --o: 0; }
+.stage[data-scene="glimpse"] .beam--a { --x: 42vw; --r: -12deg; --o: 0.42; }
+.stage[data-scene="glimpse"] .beam--b { --x: 98vw; --r: 16deg; --o: 0.42; }
+.stage[data-scene="glimpse"] .beam--c { --x: 64vw; --r: 0deg; --o: 0; }
 
-/* 02 Twist: the full V converging into a pool of light */
+/* IV Twist: the full V converging into a pool of light */
 .stage[data-scene="twist"] {
   --wx: 66vw; --wy: 58vh; --ws: 1; --wo: 0.9;
   --px: 66vw; --py: 60vh; --ps: 1; --po: 1;
@@ -212,25 +219,16 @@
 .stage[data-scene="twist"] .beam--b { --x: 84vw; --r: 17deg; --o: 0.95; }
 .stage[data-scene="twist"] .beam--c { --x: 66vw; --r: 2deg; --o: 0.25; }
 
-/* 03 Countdown: house lights down, a single sweep in the wings */
-.stage[data-scene="countdown"] {
-  --wx: 12vw; --wy: 8vh; --ws: 0.8; --wo: 0.55;
-  --po: 0;
-}
-.stage[data-scene="countdown"] .beam--a { --x: 2vw; --r: -30deg; --o: 0.3; }
-.stage[data-scene="countdown"] .beam--b { --x: 106vw; --r: 34deg; --o: 0.22; }
-.stage[data-scene="countdown"] .beam--c { --x: 40vw; --r: -6deg; --o: 0; }
-
-/* 04 Reveal: both lights find the screen */
+/* V Reveal: the light swings left, onto the mystery film (mirrors III) */
 .stage[data-scene="reveal"] {
-  --wx: 64vw; --wy: 52vh; --ws: 1.05; --wo: 0.8;
-  --px: 64vw; --py: 64vh; --ps: 1.1; --po: 0.6;
+  --wx: 36vw; --wy: 52vh; --ws: 1.05; --wo: 0.8;
+  --px: 36vw; --py: 64vh; --ps: 1.1; --po: 0.6;
 }
-.stage[data-scene="reveal"] .beam--a { --x: 36vw; --r: -14deg; --o: 0.6; }
-.stage[data-scene="reveal"] .beam--b { --x: 96vw; --r: 17deg; --o: 0.6; }
-.stage[data-scene="reveal"] .beam--c { --x: 64vw; --r: 0deg; --o: 0.2; }
+.stage[data-scene="reveal"] .beam--a { --x: 2vw; --r: -16deg; --o: 0.6; }
+.stage[data-scene="reveal"] .beam--b { --x: 58vw; --r: 12deg; --o: 0.6; }
+.stage[data-scene="reveal"] .beam--c { --x: 36vw; --r: 0deg; --o: 0.2; }
 
-/* 05 Voices: soft, low light — the faces carry it */
+/* VI Voices: soft, low light — the faces carry it */
 .stage[data-scene="voices"] {
   --wx: 32vw; --wy: 66vh; --ws: 1; --wo: 0.55;
   --px: 32vw; --py: 70vh; --ps: 0.9; --po: 0.3;
@@ -239,20 +237,50 @@
 .stage[data-scene="voices"] .beam--b { --x: 52vw; --r: 9deg; --o: 0.28; }
 .stage[data-scene="voices"] .beam--c { --x: 80vw; --r: 4deg; --o: 0; }
 
-/* 06 Finale: the streaks return, framing the last line */
-.stage[data-scene="finale"] {
-  --wx: 50vw; --wy: 40vh; --ws: 1.15; --wo: 0.7;
-  --px: 50vw; --py: 88vh; --ps: 1.3; --po: 0.45;
+/* VI Line-up screens: a light on each pair, swinging side to side per screen */
+.stage[data-scene="lineup-a"] {
+  --wx: 30vw; --wy: 40vh; --ws: 0.9; --wo: 0.6;
+  --px: 72vw; --py: 76vh; --ps: 0.85; --po: 0.35;
 }
-.stage[data-scene="finale"] .beam--a { --x: 60vw; --r: 13deg; --o: 0.7; }
-.stage[data-scene="finale"] .beam--b { --x: 100vw; --r: 17deg; --o: 0.55; }
-.stage[data-scene="finale"] .beam--c { --x: 50vw; --r: 0deg; --o: 0; }
+.stage[data-scene="lineup-a"] .beam--a { --x: 12vw; --r: -10deg; --o: 0.42; }
+.stage[data-scene="lineup-a"] .beam--b { --x: 90vw; --r: 12deg; --o: 0.42; }
+.stage[data-scene="lineup-a"] .beam--c { --x: 50vw; --r: 0deg; --o: 0; }
+
+.stage[data-scene="lineup-b"] {
+  --wx: 70vw; --wy: 40vh; --ws: 0.9; --wo: 0.6;
+  --px: 28vw; --py: 76vh; --ps: 0.85; --po: 0.35;
+}
+.stage[data-scene="lineup-b"] .beam--a { --x: 10vw; --r: -12deg; --o: 0.42; }
+.stage[data-scene="lineup-b"] .beam--b { --x: 88vw; --r: 10deg; --o: 0.42; }
+.stage[data-scene="lineup-b"] .beam--c { --x: 50vw; --r: 0deg; --o: 0; }
+
+/* VII Countdown: house lights down, a single sweep in the wings */
+.stage[data-scene="countdown"] {
+  --wx: 12vw; --wy: 8vh; --ws: 0.8; --wo: 0.55;
+  --po: 0;
+}
+.stage[data-scene="countdown"] .beam--a { --x: 2vw; --r: -30deg; --o: 0.3; }
+.stage[data-scene="countdown"] .beam--b { --x: 106vw; --r: 34deg; --o: 0.22; }
+.stage[data-scene="countdown"] .beam--c { --x: 40vw; --r: -6deg; --o: 0; }
+
+/* VIII Finale: the fan returns over the centre — the opening, bookended */
+.stage[data-scene="finale"] {
+  --wx: 50vw; --wy: 46vh; --ws: 1.2; --wo: 0.8;
+  --px: 50vw; --py: 56vh; --ps: 1.3; --po: 0.5;
+}
+.stage[data-scene="finale"] .beam--a { --x: 50vw; --r: 24deg; --o: 0.75; }
+.stage[data-scene="finale"] .beam--b { --x: 50vw; --r: -24deg; --o: 0.75; }
+.stage[data-scene="finale"] .beam--c { --x: 50vw; --r: 0deg; --o: 0.3; }
 
 /* Portrait screens: steeper beams so the V still reads */
 @media (max-aspect-ratio: 4/5) {
   .stage[data-scene="twist"] .beam--a { --x: 8vw; --r: -12deg; }
   .stage[data-scene="twist"] .beam--b { --x: 96vw; --r: 10deg; }
   .stage[data-scene="twist"] { --px: 56vw; --py: 70vh; }
+  /* Split chapters stack: the film sits centred under the copy */
+  .stage:is([data-scene="glimpse"], [data-scene="reveal"]) { --wx: 50vw; --px: 50vw; --py: 70vh; }
+  .stage:is([data-scene="glimpse"], [data-scene="reveal"]) .beam--a { --x: 10vw; --r: -14deg; }
+  .stage:is([data-scene="glimpse"], [data-scene="reveal"]) .beam--b { --x: 90vw; --r: 14deg; }
   .beam { width: 140vw; margin-left: -70vw; }
 }
 

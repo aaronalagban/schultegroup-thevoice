@@ -21,7 +21,7 @@ const GESTURE_GAP = 220; // ms of wheel silence that ends a gesture
 
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-/** The sealed-invitation entrance owns input until it has opened. */
+/** The All Access entrance owns input until the pass has been pulled. */
 const isSealed = () => {
   const c = document.documentElement.classList;
   return c.contains("is-sealed") || c.contains("is-unsealing");

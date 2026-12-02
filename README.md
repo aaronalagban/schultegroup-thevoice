@@ -2,6 +2,19 @@
 
 A full-screen, chapter-by-chapter teaser site for the year-end holiday party. Each scroll moves to the next chapter, and an animated stage-light background re-aims as you go.
 
+## Running order
+
+1. **Opening title.** Type only, centred like a film title card.
+2. **First look.** The logo-reveal film, filling the whole screen. It plays from the start each time you arrive and pauses when you scroll on. It tries to play with sound, and if the browser blocks that it plays muted with a "Sound on" button. On portrait screens the whole frame is shown over a blurred copy, so the wordmark isn't cropped. The file is `public/media/logo-reveal.mp4`, set in `MEDIA.logoReveal`.
+3. **A first glimpse.** Last week's teaser, with the copy on the left and the film on the right.
+4. **The twist.** "Something is different this year", with the two mics.
+5. **The reveal.** The mystery film, mirroring chapter 3 (film on the left), which hands over to the line-up.
+6. **The line-up.** A programme of every duet, then two pairs per screen.
+7. **Counting down.** The live countdown to December 7, 4:30 PM PHT.
+8. **Finale.** Bookends the opening title under the same fan of light.
+
+The order and side-rail labels are in `CHAPTERS` in `content.ts`. The light position for each chapter is in `stage.css` → "Scenes".
+
 ## Run it
 
 ```bash
@@ -10,23 +23,30 @@ npm run dev     # http://localhost:3000
 npm run build   # production build
 ```
 
-## Adding the real media
+## Managing content
 
-The copy and media config live in `src/content.ts`.
+All visitor-facing content lives in `src/content.ts`. The site has no in-page editing, so to change anything, edit the file and push to `main`. Vercel redeploys automatically.
 
-1. Put the final files in `public/media/`, for example `public/media/teaser.mp4`.
-2. Set the matching `src` in `MEDIA`, for example `src: "/media/teaser.mp4"`.
+| What | Where in `content.ts` |
+| --- | --- |
+| Event date and time (fixed: Dec 7, 2026, 4:30 PM PHT) | `EVENT.startsAt`, plus the labels next to it |
+| Videos (logo reveal, teaser, mystery reveal) | `MEDIA.*.src`, e.g. `"/media/teaser.mp4"` |
+| The line-up | `LINEUP`, one entry per duet, in running order |
 
-The **Replace video** and **Replace photo** buttons on the page only save the file in the current browser (IndexedDB). They're useful for previewing, but other visitors won't see those files. Duet names, teams and the event time are saved the same way, in `localStorage`.
+Put media files in `public/media/`. Portraits should ideally be 4:5. Until a file is set:
+- videos show a quiet "Coming soon" frame;
+- portraits show the performer's monogram.
 
-## The sealed invitation (entrance)
+The line-up paginates itself. It opens with a programme listing every duet, then shows two duets per screen, so adding pairs needs no layout work.
 
-Every page load opens on an envelope sealed with a wax "V". Opening it hands off into the hero.
+## The All Access pass (entrance)
 
-- The artwork is SVG in `src/components/invitation/EnvelopeArt.tsx`: paper-grain filter, and a wax seal lit from a height map.
-- The choreography is in `src/components/invitation/Invitation.tsx`, using the Web Animations API (no libraries).
-- The styles and the page lock are in `src/app/invitation.css`.
-- An inline script in `layout.tsx` seals the page before first paint, so the site never flashes into view before the envelope.
+Every page load opens on a VIP pass hanging from a lanyard in a single spotlight. It sways, turns toward the pointer, and can be grabbed. Pulling it down far enough (or tapping it, or pressing Enter) clicks it to "Access granted". The lanyard then reels it up out of frame while the lights sweep into the opening title.
+
+- The artwork (woven strap, metal clasp, lacquered pass with the foil "V" monogram) is HTML/CSS/SVG in `src/components/pass/PassArt.tsx`. The pass's date and time come from `EVENT` in `content.ts`.
+- The motion is in `src/components/pass/AllAccess.tsx`: a small spring simulation for the swing, plus the Web Animations API for the exit (no libraries).
+- The styles, spotlight and page lock are in `src/app/pass.css`.
+- An inline script in `layout.tsx` locks the page before first paint, so the site never flashes into view before the pass.
 
 ## How it's built
 

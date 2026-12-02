@@ -13,11 +13,11 @@ const sans = DM_Sans({
   subsets: ["latin"],
 });
 
-const HEAD_SCRIPT = `(function(){var d=document.documentElement;d.classList.add('js','is-sealed','invite-light');if('scrollRestoration' in history)history.scrollRestoration='manual';window.scrollTo(0,0);})();`;
+const HEAD_SCRIPT = `(function(){var d=document.documentElement;d.classList.add('js','is-sealed','pass-light');if('scrollRestoration' in history)history.scrollRestoration='manual';window.scrollTo(0,0);})();`;
 
 export const metadata: Metadata = {
   title: "The Voice of Schulte Group — Duets",
-  description: "An evening unlike any other. December 7, 2026 — Year-end holiday party.",
+  description: "An evening unlike any other. December 7, 2026, 4:30 PM (PHT) — Year-end holiday party.",
 };
 
 export const viewport: Viewport = {
@@ -29,8 +29,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${serif.variable} ${sans.variable}`} suppressHydrationWarning>
       <head>
-        {/* Runs before first paint: enables reveal states and seals the
-            invitation entrance, which plays on every load. */}
+        {/* Runs before first paint: enables reveal states and hangs the
+            All Access pass entrance, which plays on every load. */}
         <script dangerouslySetInnerHTML={{ __html: HEAD_SCRIPT }} />
       </head>
       <body>{children}</body>

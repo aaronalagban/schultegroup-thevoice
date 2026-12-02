@@ -1,0 +1,553 @@
+/* ==========================================================================
+   The All Access entrance — a pass on a lanyard, in a single spotlight
+   ========================================================================== */
+
+/* --- Page state while the pass is hanging --------------------------------- */
+html.is-sealed,
+html.is-unsealing {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* Hold back every reveal (hero included) until the pass is pulled. */
+html.is-sealed .is-in [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+}
+html.is-sealed .is-in .rw__i {
+  transform: translate3d(0, 110%, 0) rotate(2deg);
+}
+
+.masthead,
+.rail {
+  transition: opacity 1.4s var(--ease) 0.2s;
+}
+html.is-sealed .masthead,
+html.is-sealed .rail {
+  opacity: 0;
+  transition: none;
+}
+
+/* Stage lighting while sealed: house lights down, one shaft on the pass. */
+html.pass-light .stage {
+  --wx: 50vw;
+  --wy: 44vh;
+  --ws: 0.62;
+  --wo: 0.85;
+  --px: 50vw;
+  --py: 50vh;
+  --ps: 0.62;
+  --po: 0.55;
+}
+html.pass-light .stage .beam--a,
+html.pass-light .stage .beam--b {
+  --o: 0;
+}
+html.pass-light .stage .beam--c {
+  --x: 50vw;
+  --r: 0deg;
+  --o: 0.6;
+}
+
+/* --- Layer & geometry ------------------------------------------------------- */
+.vip {
+  /* Badge stock is 2:3. Everything below is sized from the pass width. */
+  --card-w: min(72vw, 290px, 34svh);
+  --card-h: calc(var(--card-w) * 1.5);
+  --clasp-w: calc(var(--card-w) * 0.2);
+  --clasp-h: calc(var(--clasp-w) * 4 / 3);
+  --strap-w: calc(var(--card-w) * 0.13);
+  --pivot: 42svh; /* the lanyard hangs from this far above the viewport */
+  --center: 46svh; /* resting centre of the pass */
+  --strap-vis: max(24px, calc(var(--center) - var(--card-h) / 2 - var(--clasp-h) + var(--card-w) * 0.0933));
+  --pull: 0;
+
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+html:not(.is-sealed):not(.is-unsealing) .vip {
+  display: none;
+}
+.vip.is-granted {
+  pointer-events: none;
+}
+
+/* A lamp overhead: a soft ivory cone and the glow it leaves on the pass. */
+.vip__lamp {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: calc(0.85 + var(--pull) * 0.35);
+  background:
+    radial-gradient(ellipse 26% 34% at 50% 44%, rgba(255, 236, 214, 0.07), transparent 70%),
+    conic-gradient(
+      from 168deg at 50% -6%,
+      transparent 0deg,
+      rgba(255, 236, 214, 0.035) 6deg,
+      rgba(255, 236, 214, 0.06) 12deg,
+      rgba(255, 236, 214, 0.035) 18deg,
+      transparent 24deg
+    );
+  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 92%);
+  mask-image: linear-gradient(to bottom, #000 30%, transparent 92%);
+}
+
+.vip__arrive {
+  position: absolute;
+  inset: 0;
+  animation: vip-arrive 1.9s var(--ease-out) 0.1s both;
+}
+@keyframes vip-arrive {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -14svh, 0);
+  }
+}
+
+.vip__rig {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--pivot) * -1);
+  width: var(--card-w);
+  margin-left: calc(var(--card-w) / -2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+
+/* --- Lanyard --------------------------------------------------------------- */
+.vip__strap {
+  position: relative;
+  flex: none;
+  width: var(--strap-w);
+  height: calc(var(--pivot) + var(--strap-vis) + 3px);
+  overflow: hidden;
+  background:
+    /* weave */
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 2px),
+    /* stitched selvedges */
+    linear-gradient(
+      90deg,
+      transparent 7%,
+      rgba(201, 155, 160, 0.4) 7% calc(7% + 1px),
+      transparent calc(7% + 1px) calc(93% - 1px),
+      rgba(201, 155, 160, 0.4) calc(93% - 1px) 93%,
+      transparent 93%
+    ),
+    /* ribbon curvature */
+    linear-gradient(90deg, #2c0710, #5a1322 30%, #6a1a2a 52%, #4b0f1c 78%, #26060d);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+.vip__strap::after {
+  /* out of the lamp near the top, lit where it meets the pass */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.15) 70%, rgba(255, 230, 210, 0.04));
+}
+.vip__strap-print {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  translate: -50% 0;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  white-space: nowrap;
+  font-size: clamp(7px, calc(var(--strap-w) * 0.24), 9.5px);
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: rgba(239, 232, 221, 0.62);
+}
+
+.vip__clasp {
+  position: relative;
+  z-index: 3;
+  flex: none;
+  display: block;
+  width: var(--clasp-w);
+  height: var(--clasp-h);
+  margin-top: -3px;
+  margin-bottom: calc(var(--card-w) * -0.0933);
+  overflow: visible;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.5));
+}
+
+/* --- The pass ---------------------------------------------------------------- */
+.vip__hang {
+  position: relative;
+  flex: none;
+  width: var(--card-w);
+  height: var(--card-h);
+  perspective: 1100px;
+}
+
+.pass {
+  --tn: 0;
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  border-radius: calc(var(--card-w) * 0.05);
+  transform-origin: 50% calc(var(--card-w) * 0.06);
+  will-change: transform;
+  box-shadow:
+    0 1px 0 rgba(255, 240, 225, 0.12) inset,
+    0 0 0 1px rgba(239, 232, 221, 0.13),
+    0 22px 40px -12px rgba(0, 0, 0, 0.9),
+    0 50px 110px -30px rgba(60, 6, 16, 0.75);
+}
+
+.pass__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 15cqw 7.5cqw 6cqw;
+  border-radius: inherit;
+  overflow: hidden;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse 90% 45% at 50% 0%, rgba(255, 232, 214, 0.08), transparent 70%),
+    radial-gradient(ellipse 80% 50% at 50% 40%, rgba(110, 22, 38, 0.28), transparent 75%),
+    linear-gradient(162deg, #1f1517, #0f0a0b 42%, #0b0809 70%, #170e10);
+}
+.pass__face::before {
+  /* engraved hairline border, as on the old card stock */
+  content: "";
+  position: absolute;
+  inset: 3.6cqw;
+  border: 1px solid rgba(201, 155, 160, 0.26);
+  border-radius: calc(var(--card-w) * 0.028);
+  pointer-events: none;
+}
+.pass__face::after {
+  /* fine grain */
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.pass__slot {
+  position: absolute;
+  left: 50%;
+  top: 4.2cqw;
+  width: 22cqw;
+  height: 3.6cqw;
+  translate: -50% 0;
+  border-radius: 99px;
+  background: #050304;
+  box-shadow:
+    inset 0 1.5px 2px rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 240, 225, 0.12);
+}
+
+.pass__head {
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 1.5cqw;
+  font-size: max(8px, 3.1cqw);
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--rose);
+}
+.pass__head span:last-child {
+  color: var(--ink-3);
+}
+
+/* Foil monogram — the seal's serif V, ringed — shifts as the pass turns. */
+.pass__mono {
+  position: relative;
+  flex: none;
+  width: 24cqw;
+  aspect-ratio: 1;
+  margin: auto 0 4.5cqw;
+  background: linear-gradient(
+    115deg,
+    #8c4c57 0%,
+    #f2d9c8 22%,
+    #c99ba0 38%,
+    #7a3a46 52%,
+    #f6e2d4 68%,
+    #b77b84 84%,
+    #8c4c57 100%
+  );
+  background-size: 260% 100%;
+  background-position: calc(50% + var(--tn) * 38%) 0;
+  -webkit-mask: var(--mono-mask) center / contain no-repeat;
+  mask: var(--mono-mask) center / contain no-repeat;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.6));
+  --mono-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='30 32 140 140'%3E%3Ccircle cx='100' cy='102' r='64' fill='none' stroke='%23000' stroke-width='3'/%3E%3Ccircle cx='100' cy='102' r='57' fill='none' stroke='%23000' stroke-width='0.9'/%3E%3Cpath d='M62 66 H93 V68.6 Q87.5 69 86 72 L103 121 L123.5 72.5 Q122 69 116 68.6 V66 H138 V68.6 Q131 69 127.5 75 L103.8 140 H99.6 L74.8 74.5 Q72.5 69 62 68.6 Z'/%3E%3C/svg%3E");
+}
+
+.pass__mark {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--serif);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  text-align: center;
+}
+.pass__mark-a {
+  font-size: 15.5cqw;
+}
+.pass__mark-b {
+  margin-top: 1.2cqw;
+  font-size: 8.4cqw;
+  color: var(--ink-2);
+}
+.pass__mark-b em {
+  color: var(--ink);
+}
+
+.pass__band {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  margin: 6.5cqw -7.5cqw 0;
+  height: 13cqw;
+  font-size: max(9px, 4.6cqw);
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: #f6ece2;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 40%, rgba(0, 0, 0, 0.25)),
+    linear-gradient(100deg, #4a0b17, #8f1f33 35%, #a62a40 50%, #8f1f33 65%, #4a0b17);
+  box-shadow:
+    0 1px 0 rgba(255, 220, 220, 0.18) inset,
+    0 -1px 0 rgba(0, 0, 0, 0.4) inset;
+  transition: filter 0.3s;
+  filter: brightness(calc(1 + var(--pull) * 0.35));
+}
+.pass__band > span {
+  grid-area: 1 / 1;
+  padding-left: 0.34em; /* optically centre tracked caps */
+  transition:
+    opacity 0.45s var(--ease),
+    transform 0.6s var(--ease-out);
+}
+.pass__band-b {
+  opacity: 0;
+  transform: translateY(40%);
+}
+.vip.is-granted .pass__band-a {
+  opacity: 0;
+  transform: translateY(-40%);
+}
+.vip.is-granted .pass__band-b {
+  opacity: 1;
+  transform: none;
+}
+
+.pass__meta {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3.6cqw 4cqw;
+  align-self: stretch;
+  margin: 6cqw 0 0;
+  padding: 0 1.5cqw;
+}
+.pass__meta-wide {
+  grid-column: 1 / -1;
+}
+.pass__meta dt {
+  font-size: max(7.5px, 2.7cqw);
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--rose);
+  opacity: 0.85;
+}
+.pass__meta dd {
+  margin: 0.8cqw 0 0;
+  font-family: var(--serif);
+  font-size: 5.2cqw;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+/* Holographic security strip */
+.pass__holo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  margin-top: 6cqw;
+  height: 6.4cqw;
+  border-radius: 1cqw;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.14) 0 1px, transparent 1px 3px),
+    linear-gradient(
+      100deg,
+      #6d3440,
+      #d7a7a4 18%,
+      #f1dfcf 30%,
+      #9fb0b4 44%,
+      #caa0c0 56%,
+      #f4e4d3 70%,
+      #b8737e 84%,
+      #6d3440
+    );
+  background-size: auto, 300% 100%;
+  background-position: 0 0, calc(50% + var(--tn) * 60%) 0;
+  opacity: 0.78;
+}
+.pass__holo span {
+  font-size: max(6.5px, 2.2cqw);
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(30, 8, 14, 0.7);
+  white-space: nowrap;
+}
+
+/* Lacquer gloss that slides as the pass turns; a flash on unlock. */
+.pass__gloss,
+.pass__flash {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.pass__gloss {
+  background: linear-gradient(
+    112deg,
+    transparent 30%,
+    rgba(255, 244, 234, 0.09) 44%,
+    rgba(255, 244, 234, 0.02) 52%,
+    transparent 64%
+  );
+  background-size: 260% 100%;
+  background-position: calc(50% - var(--tn) * 45%) 0;
+}
+.pass__flash {
+  /* lives inside .pass__face, which clips it to the card */
+  z-index: 2;
+  opacity: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 240, 228, 0.5) 50%, transparent 70%);
+  mix-blend-mode: soft-light;
+}
+
+/* Grab target sits over the pass and turns with it. */
+.vip__hit {
+  position: absolute;
+  inset: -6% -10%;
+  z-index: 5;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+.vip.is-dragging .vip__hit {
+  cursor: grabbing;
+}
+.vip__hit:focus-visible {
+  outline: 1px solid var(--rose);
+  outline-offset: 8px;
+  border-radius: calc(var(--card-w) * 0.06);
+}
+
+/* --- Hint --------------------------------------------------------------------- */
+.vip__hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(22px, 6svh, 64px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+  opacity: 0;
+  animation: vip-hint 1.6s var(--ease) 2s forwards;
+}
+@keyframes vip-hint {
+  to {
+    opacity: 1;
+  }
+}
+.vip__hint-main {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--rose);
+  transition: opacity 0.4s var(--ease);
+}
+.vip__hint-sub {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 13px;
+  color: var(--ink-3);
+  transition: opacity 0.4s var(--ease);
+}
+.vip.is-dragging .vip__hint-main,
+.vip.is-dragging .vip__hint-sub {
+  opacity: calc(1 - var(--pull) * 1.6);
+}
+
+/* A short cord that drips downward, filling as you pull. */
+.vip__cord {
+  position: relative;
+  width: 1px;
+  height: clamp(28px, 6svh, 54px);
+  margin-bottom: 4px;
+  overflow: hidden;
+  background: rgba(239, 232, 221, 0.14);
+}
+.vip__cord::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent, var(--rose));
+  transform-origin: 50% 0;
+  animation: vip-cord 2.4s var(--ease-io) infinite;
+}
+.vip.is-dragging .vip__cord::before {
+  animation: none;
+  transform: scaleY(var(--pull));
+  background: var(--rose);
+}
+@keyframes vip-cord {
+  0% {
+    transform: translateY(-100%);
+  }
+  60%,
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vip__arrive,
+  .vip__cord::before {
+    animation: none;
+  }
+  .vip__hint {
+    animation: none;
+    opacity: 1;
+  }
+}
