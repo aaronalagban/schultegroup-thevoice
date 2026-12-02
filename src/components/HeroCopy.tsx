@@ -13,7 +13,10 @@ export function HeroCopy() {
       <RevealText as="h1" className="display hero__title" text={"The Voice\nof *Schulte*\nGroup."} delay={180} stagger={85} />
       <span className="hero__rule" data-reveal style={d(820)} />
       <p className="micro micro--strong hero__date" data-reveal style={d(960)}>
-        {EVENT.dateLabel} · {EVENT.timeLabel} {EVENT.zoneLabel} — Year-end holiday party
+        {EVENT.dateLabel} · {EVENT.timeLabel} {EVENT.zoneLabel}
+        <span className="hero__occasion">
+          <span className="hero__dash"> — </span>Year-end holiday party
+        </span>
       </p>
     </>
   );

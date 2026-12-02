@@ -270,6 +270,18 @@ html:not(.is-sealed):not(.is-unsealing) .vip {
 .pass__head span:last-child {
   color: var(--ink-3);
 }
+.pass__head span {
+  white-space: nowrap;
+}
+/* Small passes (landscape phones): one label, never wrapped. */
+@container (max-width: 210px) {
+  .pass__head {
+    justify-content: center;
+  }
+  .pass__head span:last-child {
+    display: none;
+  }
+}
 
 /* Foil monogram — the seal's serif V, ringed — shifts as the pass turns. */
 .pass__mono {

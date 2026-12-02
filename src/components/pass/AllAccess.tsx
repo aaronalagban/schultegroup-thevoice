@@ -160,7 +160,9 @@ export function AllAccess({ onOpened }: { onOpened: () => void }) {
         const dy = e.clientY - drag.y0;
         if (Math.hypot(dx, dy) > 6) drag.moved = true;
         dragY = dy >= 0 ? dy : -(1 - Math.exp(dy / 70)) * 26;
-        dragA = clamp(Math.atan2(dx, R + dragY) * 0.9, -0.36, 0.36);
+        // CSS rotate() is clockwise, which swings a hanging pass to the LEFT;
+        // negate so the pass follows the hand.
+        dragA = clamp(-Math.atan2(dx, R + dragY) * 0.9, -0.36, 0.36);
         return;
       }
       if (!hover || done) return;

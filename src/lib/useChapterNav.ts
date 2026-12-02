@@ -7,10 +7,10 @@ import { useCallback, useEffect, useRef } from "react";
  *
  * CSS scroll-snap alone treats a mouse-wheel tick or a short trackpad swipe
  * inconsistently across browsers (often snapping back to where it started).
- * On desktop-sized viewports this hook turns one wheel gesture or one key
- * press into exactly one chapter move, with an eased glide. Touch, phones,
- * short screens, form fields, media and horizontal scrolling keep native
- * behaviour; scroll-snap remains the fallback everywhere.
+ * On desktop- and tablet-sized viewports this hook turns one wheel gesture,
+ * one swipe or one key press into exactly one chapter move, with an eased
+ * glide. Phones and short screens scroll freely and natively (their chapters
+ * can be taller than the screen). Form fields and media keep native input.
  */
 
 /** Same breakpoint as the "flow" layout in globals.css, inverted. */
@@ -18,6 +18,7 @@ const PAGED_QUERY = "(min-width: 641px) and (min-height: 541px)";
 const DURATION = 1050;
 const WHEEL_THRESHOLD = 24; // px of intent before a move fires
 const GESTURE_GAP = 220; // ms of wheel silence that ends a gesture
+const SWIPE_MIN = 36; // px of vertical travel for a swipe to count
 
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
@@ -150,11 +151,47 @@ export function useChapterNav() {
       if (!s.locked) goTo(currentIndex() + delta);
     };
 
+    /* Touch on paged screens (tablets): one swipe, one chapter. Native
+       scrolling is held so mandatory snap can't fight the finger, and the
+       browser toolbars stay put (keeping 100svh chapters exactly framed). */
+    let touch: { x: number; y: number } | null = null;
+    const onTouchStart = (e: TouchEvent) => {
+      touch = null;
+      if (!paged.matches || isSealed() || e.touches.length !== 1 || isTypingTarget(e.target)) return;
+      touch = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (!touch) return;
+      if (e.touches.length !== 1) {
+        touch = null; // pinch: leave it to the browser
+        return;
+      }
+      if (e.cancelable) e.preventDefault();
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      if (!touch) return;
+      const t = e.changedTouches[0];
+      const dy = touch.y - t.clientY;
+      const dx = touch.x - t.clientX;
+      touch = null;
+      if (Math.abs(dy) < SWIPE_MIN || Math.abs(dx) > Math.abs(dy) || s.locked) return;
+      const to = currentIndex() + Math.sign(dy);
+      if (to >= 0 && to < chapters().length) goTo(to);
+    };
+
     window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("keydown", onKey);
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", onTouchEnd, { passive: true });
     return () => {
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("keydown", onKey);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("touchcancel", onTouchEnd);
       cancelAnimationFrame(s.raf);
       document.documentElement.classList.remove("is-gliding");
     };

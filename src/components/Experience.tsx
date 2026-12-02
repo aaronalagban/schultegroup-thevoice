@@ -73,15 +73,19 @@ export function Experience() {
       if (!raf) raf = requestAnimationFrame(update);
     };
 
-    /* Reveal: play when a chapter is mostly in view, reset once fully gone. */
+    /* Reveal: play when a chapter is mostly in view, reset once fully gone.
+       "Mostly" also covers chapters taller than the screen (phones), which
+       can never be 45% visible: half the screen filled counts too. */
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
-          if (e.intersectionRatio >= 0.45) e.target.classList.add("is-in");
+          const screen = e.rootBounds?.height || window.innerHeight;
+          const fills = e.intersectionRect.height / screen;
+          if (e.intersectionRatio >= 0.45 || fills >= 0.5) e.target.classList.add("is-in");
           else if (!e.isIntersecting) e.target.classList.remove("is-in");
         }
       },
-      { threshold: [0, 0.45] },
+      { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
     );
     chapters.forEach((c) => io.observe(c));
 

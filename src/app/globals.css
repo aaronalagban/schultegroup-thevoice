@@ -58,6 +58,9 @@ html.is-gliding {
 
 body {
   margin: 0;
+  /* Safety net: nothing may widen the page sideways. On phones a few px of
+     overflow lets the page drift left/right and zooms out the layout. */
+  overflow-x: clip;
   font-family: var(--sans);
   font-size: 15px;
   line-height: 1.5;
@@ -1091,13 +1094,29 @@ html.is-sealed .is-in .mic {
 /* Phones & very short screens: chapters may grow taller than the viewport,
    so snapping relaxes to "proximity" and the scroll-linked drift turns off. */
 @media (max-width: 640px), (max-height: 540px) {
+  /* Free, native momentum scrolling: chapters here can outgrow the screen,
+     and any snapping (even "proximity") yanks the page back mid-read. */
   html {
-    scroll-snap-type: y proximity;
+    scroll-snap-type: none;
+  }
+  /* Content scrolls under the header here, so give it a soft dark floor. */
+  .masthead {
+    padding-bottom: 34px;
+    background: linear-gradient(to bottom, rgba(10, 8, 9, 0.92), rgba(10, 8, 9, 0.6) 55%, rgba(10, 8, 9, 0));
+  }
+  .hero__occasion {
+    display: block;
+    margin-top: 6px;
+  }
+  .hero__dash {
+    display: none;
   }
   .chapter {
     height: auto;
     min-height: 100svh;
-    overflow: visible;
+    /* grow downward freely, but never sideways (mic glow, wide art) */
+    overflow-x: clip;
+    overflow-y: visible;
     scroll-snap-stop: normal;
   }
   .chapter__inner {
@@ -1113,7 +1132,7 @@ html.is-sealed .is-in .mic {
     width: 100%;
   }
   .hero__title {
-    font-size: clamp(3rem, 15vw, 5.5rem);
+    font-size: clamp(2.6rem, min(15vw, 15svh), 5.5rem);
   }
   .twist__title {
     font-size: clamp(2.9rem, 14vw, 4.5rem);
@@ -1168,6 +1187,25 @@ html.is-sealed .is-in .mic {
   .chapter--film .chapter__inner {
     height: 100%;
     min-height: 0;
+  }
+}
+
+/* Landscape phones: sized from the short height, so a pair never outgrows
+   the screen and two pairs still sit side by side. */
+@media (max-height: 540px) and (min-aspect-ratio: 1/1) {
+  .duets {
+    --stagger: 0px;
+    --pw: min(
+      calc((100vw - var(--gutter) * 2 - var(--pairs-gap) - var(--amp) * 2) / 4),
+      calc((100svh - var(--top) - var(--bottom) - var(--chrome)) * 0.8)
+    );
+  }
+  .duets__stage {
+    grid-template-columns: repeat(2, max-content);
+    justify-content: space-between;
+  }
+  .twist__mics {
+    width: min(34vw, 62svh);
   }
 }
 
