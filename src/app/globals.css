@@ -45,6 +45,9 @@
 }
 
 html {
+  /* Navigation is step-by-step (useChapterNav): no rubber-band or
+     pull-to-refresh tugging the page off its stop. */
+  overscroll-behavior-y: none;
   background: var(--bg);
   color: var(--ink);
   scroll-snap-type: y mandatory;
@@ -1148,14 +1151,20 @@ html.is-sealed .is-in .mic {
     font-size: clamp(3rem, 17vw, 5rem);
   }
   .duets {
-    --pw: calc((100vw - var(--gutter) * 2 - var(--amp)) / 2);
+    /* Both pairs on one screen where the phone allows it; very small
+       screens get an extra stop inside the chapter instead of tiny faces. */
+    --pw: min(
+      calc((100vw - var(--gutter) * 2 - var(--amp)) / 2),
+      max(104px, calc(((100svh - var(--top) - var(--bottom) - 32px) / 2 - var(--chrome)) * 0.8))
+    );
   }
+  .duets .pair,
   .duets--a .pair:nth-child(2),
   .duets--b .pair:nth-child(1) {
-    justify-self: stretch;
+    justify-self: center;
   }
   .duets__stage {
-    row-gap: 40px;
+    row-gap: 32px;
   }
   .programme__list {
     grid-auto-flow: row;
