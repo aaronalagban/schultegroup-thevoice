@@ -1,0 +1,273 @@
+/* ==========================================================================
+   Stage — fixed animated backdrop
+   Everything here animates transform/opacity only. Gradients are painted once.
+   ========================================================================== */
+
+.stage {
+  --beam: 150, 22, 40;
+  --s: 0;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--bg);
+}
+
+/* --- Warm burgundy glow: re-positioned per scene ------------------------- */
+.stage__warm {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 110vw;
+  height: 110vh;
+  margin: -55vh 0 0 -55vw;
+  background: radial-gradient(closest-side, rgba(74, 18, 28, 0.55), rgba(40, 10, 16, 0.25) 55%, transparent);
+  transform: translate3d(var(--wx, 50vw), var(--wy, 40vh), 0) scale(var(--ws, 1));
+  opacity: var(--wo, 0.8);
+  transition:
+    transform 2.6s var(--ease-io),
+    opacity 2s var(--ease);
+}
+
+/* --- Haze: two slow drifting clouds --------------------------------------- */
+.stage__haze {
+  position: absolute;
+  inset: -25%;
+  transform: translate3d(0, calc(var(--s) * -1.2vh), 0);
+}
+.stage__haze-inner {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(32% 24% at 28% 36%, rgba(96, 22, 34, 0.16), transparent 70%),
+    radial-gradient(28% 26% at 72% 64%, rgba(70, 16, 26, 0.14), transparent 70%),
+    radial-gradient(22% 18% at 54% 22%, rgba(120, 70, 70, 0.05), transparent 70%);
+  animation: haze-drift 46s ease-in-out infinite alternate;
+}
+@keyframes haze-drift {
+  0% { transform: translate3d(-3%, -2%, 0) scale(1); }
+  50% { transform: translate3d(2%, 1.5%, 0) scale(1.06); }
+  100% { transform: translate3d(4%, -1%, 0) scale(1.02); }
+}
+
+/* --- Lights: beams + pool, with a slow scroll parallax ------------------- */
+.stage__lights {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(0, calc(var(--s) * -2.4vh), 0);
+}
+
+.beam {
+  /* per-scene: --x apex position, --r aim, --o intensity */
+  --x: 50vw;
+  --r: 0deg;
+  --o: 0;
+  --w: 2.6deg; /* half-width of the cone */
+  --sway: 1.1deg;
+  --dur: 13s;
+  position: absolute;
+  left: 0;
+  top: -38vh;
+  width: 80vw;
+  height: 210vh;
+  margin-left: -40vw;
+  transform-origin: 50% 0;
+  transform: translate3d(var(--x), 0, 0) rotate(var(--r));
+  opacity: var(--o);
+  transition:
+    transform 2.6s var(--ease-io),
+    opacity 2.2s var(--ease);
+  will-change: transform, opacity;
+}
+
+.beam__shaft {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 0;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 12%, #000 30%, #000 52%, transparent 86%);
+  mask-image: linear-gradient(to bottom, transparent 12%, #000 30%, #000 52%, transparent 86%);
+  animation: beam-sway var(--dur) ease-in-out infinite alternate;
+}
+/* soft outer cone */
+.beam__shaft::before,
+.beam__shaft::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.beam__shaft::before {
+  background: conic-gradient(
+    from calc(180deg - var(--w)) at 50% 0%,
+    rgba(var(--beam), 0) 0deg,
+    rgba(var(--beam), 0.32) calc(var(--w) * 0.6),
+    rgba(var(--beam), 0.42) var(--w),
+    rgba(var(--beam), 0.32) calc(var(--w) * 1.4),
+    rgba(var(--beam), 0) calc(var(--w) * 2),
+    transparent 0
+  );
+}
+/* brighter core that breathes */
+.beam__shaft::after {
+  background: conic-gradient(
+    from calc(180deg - var(--w) * 0.4) at 50% 0%,
+    rgba(190, 50, 66, 0) 0deg,
+    rgba(190, 50, 66, 0.22) calc(var(--w) * 0.4),
+    rgba(190, 50, 66, 0) calc(var(--w) * 0.8),
+    transparent 0
+  );
+  animation: beam-breathe calc(var(--dur) * 0.6) ease-in-out infinite alternate;
+}
+
+@keyframes beam-sway {
+  from { transform: rotate(calc(var(--sway) * -1)); }
+  to { transform: rotate(var(--sway)); }
+}
+@keyframes beam-breathe {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+
+.beam--b { --w: 2.3deg; --dur: 15s; --sway: 0.9deg; }
+.beam--c { --w: 1.4deg; --dur: 11s; --sway: 1.6deg; }
+.beam--b .beam__shaft { animation-delay: -6s; }
+.beam--c .beam__shaft { animation-delay: -3s; }
+
+/* Pool of light where the beams land */
+.stage__pool {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 56vw;
+  height: 56vh;
+  margin: -28vh 0 0 -28vw;
+  background: radial-gradient(closest-side, rgba(var(--beam), 0.3), rgba(var(--beam), 0.12) 45%, transparent);
+  transform: translate3d(var(--px, 50vw), var(--py, 60vh), 0) scale(var(--ps, 1));
+  opacity: var(--po, 0);
+  transition:
+    transform 2.6s var(--ease-io),
+    opacity 2.2s var(--ease);
+}
+.stage__pool::after {
+  content: "";
+  position: absolute;
+  inset: 22%;
+  background: radial-gradient(closest-side, rgba(200, 70, 80, 0.12), transparent);
+  animation: beam-breathe 6s ease-in-out infinite alternate;
+}
+
+/* --- Vignette & grain ----------------------------------------------------- */
+.stage__vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 85% 75% at 50% 45%, transparent 40%, rgba(0, 0, 0, 0.55) 100%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.25), transparent 18%, transparent 82%, rgba(0, 0, 0, 0.35));
+}
+
+.stage__grain {
+  position: absolute;
+  inset: -50%;
+  opacity: 0.075;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 0.9s steps(5) infinite;
+}
+@keyframes grain {
+  0% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-4%, 3%, 0); }
+  40% { transform: translate3d(3%, -5%, 0); }
+  60% { transform: translate3d(-6%, -2%, 0); }
+  80% { transform: translate3d(5%, 4%, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+/* ==========================================================================
+   Scenes — where the lights point in each chapter
+   ========================================================================== */
+
+/* 00 Prologue: two thin diagonal streaks behind the title */
+.stage[data-scene="prologue"] {
+  --wx: 72vw; --wy: 30vh; --ws: 0.9; --wo: 0.75;
+  --po: 0;
+}
+.stage[data-scene="prologue"] .beam--a { --x: 60vw; --r: 19deg; --o: 0.75; }
+.stage[data-scene="prologue"] .beam--b { --x: 104vw; --r: 21deg; --o: 0.45; }
+.stage[data-scene="prologue"] .beam--c { --x: 30vw; --r: 12deg; --o: 0; }
+
+/* 01 Glimpse: lights lower and part, framing the teaser */
+.stage[data-scene="glimpse"] {
+  --wx: 50vw; --wy: 62vh; --ws: 1.1; --wo: 0.6;
+  --px: 50vw; --py: 96vh; --ps: 1.2; --po: 0.35;
+}
+.stage[data-scene="glimpse"] .beam--a { --x: 14vw; --r: -20deg; --o: 0.4; }
+.stage[data-scene="glimpse"] .beam--b { --x: 88vw; --r: 20deg; --o: 0.4; }
+.stage[data-scene="glimpse"] .beam--c { --x: 50vw; --r: 0deg; --o: 0; }
+
+/* 02 Twist: the full V converging into a pool of light */
+.stage[data-scene="twist"] {
+  --wx: 66vw; --wy: 58vh; --ws: 1; --wo: 0.9;
+  --px: 66vw; --py: 60vh; --ps: 1; --po: 1;
+}
+.stage[data-scene="twist"] .beam--a { --x: 22vw; --r: -23deg; --o: 1; }
+.stage[data-scene="twist"] .beam--b { --x: 84vw; --r: 17deg; --o: 0.95; }
+.stage[data-scene="twist"] .beam--c { --x: 66vw; --r: 2deg; --o: 0.25; }
+
+/* 03 Countdown: house lights down, a single sweep in the wings */
+.stage[data-scene="countdown"] {
+  --wx: 12vw; --wy: 8vh; --ws: 0.8; --wo: 0.55;
+  --po: 0;
+}
+.stage[data-scene="countdown"] .beam--a { --x: 2vw; --r: -30deg; --o: 0.3; }
+.stage[data-scene="countdown"] .beam--b { --x: 106vw; --r: 34deg; --o: 0.22; }
+.stage[data-scene="countdown"] .beam--c { --x: 40vw; --r: -6deg; --o: 0; }
+
+/* 04 Reveal: both lights find the screen */
+.stage[data-scene="reveal"] {
+  --wx: 64vw; --wy: 52vh; --ws: 1.05; --wo: 0.8;
+  --px: 64vw; --py: 64vh; --ps: 1.1; --po: 0.6;
+}
+.stage[data-scene="reveal"] .beam--a { --x: 36vw; --r: -14deg; --o: 0.6; }
+.stage[data-scene="reveal"] .beam--b { --x: 96vw; --r: 17deg; --o: 0.6; }
+.stage[data-scene="reveal"] .beam--c { --x: 64vw; --r: 0deg; --o: 0.2; }
+
+/* 05 Voices: soft, low light — the faces carry it */
+.stage[data-scene="voices"] {
+  --wx: 32vw; --wy: 66vh; --ws: 1; --wo: 0.55;
+  --px: 32vw; --py: 70vh; --ps: 0.9; --po: 0.3;
+}
+.stage[data-scene="voices"] .beam--a { --x: 18vw; --r: -7deg; --o: 0.3; }
+.stage[data-scene="voices"] .beam--b { --x: 52vw; --r: 9deg; --o: 0.28; }
+.stage[data-scene="voices"] .beam--c { --x: 80vw; --r: 4deg; --o: 0; }
+
+/* 06 Finale: the streaks return, framing the last line */
+.stage[data-scene="finale"] {
+  --wx: 50vw; --wy: 40vh; --ws: 1.15; --wo: 0.7;
+  --px: 50vw; --py: 88vh; --ps: 1.3; --po: 0.45;
+}
+.stage[data-scene="finale"] .beam--a { --x: 60vw; --r: 13deg; --o: 0.7; }
+.stage[data-scene="finale"] .beam--b { --x: 100vw; --r: 17deg; --o: 0.55; }
+.stage[data-scene="finale"] .beam--c { --x: 50vw; --r: 0deg; --o: 0; }
+
+/* Portrait screens: steeper beams so the V still reads */
+@media (max-aspect-ratio: 4/5) {
+  .stage[data-scene="twist"] .beam--a { --x: 8vw; --r: -12deg; }
+  .stage[data-scene="twist"] .beam--b { --x: 96vw; --r: 10deg; }
+  .stage[data-scene="twist"] { --px: 56vw; --py: 70vh; }
+  .beam { width: 140vw; margin-left: -70vw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage__haze-inner,
+  .beam__shaft,
+  .beam__shaft::after,
+  .stage__pool::after,
+  .stage__grain {
+    animation: none;
+  }
+  .beam,
+  .stage__pool,
+  .stage__warm {
+    transition-duration: 0.8s;
+    transition-property: opacity;
+  }
+}
