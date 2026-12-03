@@ -5,11 +5,11 @@ A full-screen, chapter-by-chapter teaser site for the year-end holiday party. Ea
 ## Running order
 
 1. **Opening title.** Type only, centred like a film title card.
-2. **First look.** The logo-reveal film, filling the whole screen. It plays from the start each time you arrive and pauses when you scroll on. It tries to play with sound, and if the browser blocks that it plays muted with a "Sound on" button. On portrait screens the whole frame is shown over a blurred copy, so the wordmark isn't cropped. The file is `public/media/logo-reveal.mp4`, set in `MEDIA.logoReveal`.
-3. **A first glimpse.** Last week's teaser, with the copy on the left and the film on the right.
+2. **A first glimpse.** Pure text, centred like a hero title card ("It started with a hint."), leading directly into the logo-reveal film.
+3. **First look.** The logo-reveal film (`public/media/logo-reveal.mp4`), filling the whole screen. It plays from the start each time you arrive and pauses when you scroll on. It tries to play with sound, and if the browser blocks that it plays muted with a "Sound on" button. On portrait screens the whole frame is shown over a blurred copy, so the wordmark isn't cropped.
 4. **The twist.** "Something is different this year", with the two mics.
-5. **The reveal.** The mystery film, mirroring chapter 3 (film on the left), which hands over to the line-up.
-6. **The line-up.** A programme of every duet, then two pairs per screen.
+5. **The reveal.** "Who will share the spotlight?" alongside `public/media/teaser.mp4`, handing over to the line-up.
+6. **The line-up.** A programme of every duet, then one dedicated full-screen chapter per pair (two individual portraits on the left, plus a third together photo on the right with their business unit beneath it).
 7. **Counting down.** The live countdown to December 7, 4:30 PM PHT.
 8. **Finale.** Bookends the opening title under the same fan of light.
 
@@ -37,7 +37,7 @@ Put media files in `public/media/`. Portraits should ideally be 4:5. Until a fil
 - videos show a quiet "Coming soon" frame;
 - portraits show the performer's monogram.
 
-The line-up paginates itself. It opens with a programme listing every duet, then shows two duets per screen, so adding pairs needs no layout work.
+The line-up paginates itself. It opens with a programme listing every duet, then gives each pair its own dedicated screen, so adding pairs needs no layout work.
 
 ## The All Access pass (entrance)
 

@@ -249,7 +249,9 @@ p {
   --p: 0;
   position: relative;
   height: 100vh;
-  height: 100svh;
+  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
   overflow: hidden;
   scroll-snap-align: start;
   scroll-snap-stop: always;
@@ -450,6 +452,12 @@ p {
 }
 .hero__title em {
   padding-right: 0.04em;
+}
+.hint__title {
+  font-size: clamp(2.9rem, min(9.2vw, 14svh), 11rem);
+}
+.hint__lead {
+  max-width: 30ch;
 }
 .hero__rule,
 .finale__rule {
@@ -830,41 +838,30 @@ html.is-sealed .is-in .mic {
   font-size: clamp(1rem, min(1.45vw, 2.6svh), 1.4rem);
 }
 
-/* --- A screen of pairs --------------------------------------------------- */
+/* --- Dedicated duet screen: 2 portraits on the left, together photo + BU on the right --- */
 .duets {
-  --amp: clamp(28px, 3vw, 52px);
-  --pairs-gap: clamp(28px, 4.5vw, 96px);
-  --stagger: clamp(24px, 9svh, 100px);
-  --chrome: 128px; /* pair index row + caption */
-  /* Portrait width: fit two pairs across, and one pair + stagger down. */
+  --amp: clamp(24px, 2.6vw, 44px);
+  --split-gap: clamp(32px, 5vw, 96px);
+  --chrome: 124px; /* pair index row + caption */
+  /* Portrait width: fit the two 4:5 portraits + amp + gap + 4:5 hero together photo in one viewport. */
   --pw: min(
-    calc((100vw - var(--gutter) * 2 - var(--pairs-gap) - var(--amp) * 2) / 4),
-    calc((100svh - var(--top) - var(--bottom) - 56px - var(--chrome) - var(--stagger)) * 0.8)
+    calc((100vw - var(--gutter) * 2 - var(--split-gap) - var(--amp)) / 3.35),
+    calc((100dvh - var(--top) - var(--bottom) - 104px) / 1.62),
+    280px
   );
+  --tw: calc(var(--pw) * 1.24);
   display: flex;
   flex-direction: column;
-  gap: clamp(14px, 3svh, 28px);
 }
 .duets__stage {
   flex: 1 1 auto;
   min-height: 0;
   display: grid;
-  grid-template-columns: repeat(2, max-content);
+  grid-template-columns: max-content max-content;
   justify-content: space-between;
   align-content: center;
   align-items: start;
-}
-/* Alternating composition: high/low, then low/high on the next screen. */
-.duets--a .pair:nth-child(2),
-.duets--b .pair:nth-child(1) {
-  margin-top: var(--stagger);
-}
-.duets--single .duets__stage {
-  grid-template-columns: max-content;
-  justify-content: center;
-}
-.duets--single .pair {
-  margin-top: 0 !important;
+  column-gap: var(--split-gap);
 }
 
 .pair {
@@ -919,6 +916,7 @@ html.is-sealed .is-in .mic {
 }
 .portrait img {
   object-fit: cover;
+  object-position: 50% 60%;
   transition: transform 1.6s var(--ease-out);
 }
 .pair:hover .portrait img {
@@ -956,9 +954,10 @@ html.is-sealed .is-in .mic {
 }
 .member__name {
   font-family: var(--serif);
-  font-size: clamp(1.2rem, min(1.9vw, 3.4svh), 1.9rem);
-  line-height: 1.12;
+  font-size: clamp(1.1rem, min(1.65vw, 2.9svh), 1.65rem);
+  line-height: 1.15;
   letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 .member__team {
   font-size: 9.5px;
@@ -967,6 +966,77 @@ html.is-sealed .is-in .mic {
   line-height: 1.5;
   text-transform: uppercase;
   color: var(--ink-3);
+}
+
+/* Third image: the pair together + their business unit underneath */
+.together {
+  margin: 0;
+  width: var(--tw);
+}
+.together__frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 30%, rgba(96, 40, 48, 0.55), transparent 72%),
+    linear-gradient(180deg, #181013, #0c090a);
+}
+.together__frame img {
+  object-fit: cover;
+  object-position: 50% 65%;
+  transition: transform 1.6s var(--ease-out);
+}
+.together:hover .together__frame img {
+  transform: scale(1.03);
+}
+.together__frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 90% 80% at 50% 35%, transparent 55%, rgba(8, 4, 6, 0.55));
+}
+.together__mono {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.24em;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: calc(var(--tw) * 0.17);
+  letter-spacing: -0.04em;
+  color: rgba(201, 155, 160, 0.42);
+}
+.together__mono em {
+  font-size: 0.72em;
+  color: rgba(194, 91, 109, 0.65);
+}
+.together__caption {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 16px;
+  min-height: calc(var(--chrome) - 54px);
+}
+.together__label {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--rose);
+}
+.together__unit {
+  font-family: var(--serif);
+  font-size: clamp(1.02rem, min(1.42vw, 2.4svh), 1.45rem);
+  line-height: 1.24;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-wrap: balance;
 }
 
 /* ==========================================================================
@@ -1072,39 +1142,28 @@ html.is-sealed .is-in .mic {
     bottom: 0;
   }
   .duets {
-    --stagger: 0px;
     --pw: min(
-      calc((100vw - var(--gutter) * 2 - var(--amp)) / 2.3),
-      calc(((100svh - var(--top) - var(--bottom) - 56px) / 2 - var(--chrome) - 24px) * 0.8)
+      calc((100vw - var(--gutter) * 2 - var(--amp)) / 2.15),
+      calc((100dvh - var(--top) - var(--bottom) - var(--chrome) * 2 - 20px) / 2.65)
     );
+    --tw: min(calc(var(--pw) * 2 + var(--amp)), calc((100dvh - var(--top) - var(--bottom) - var(--chrome) * 2 - 20px) * 0.44));
   }
   .duets__stage {
-    grid-template-columns: 1fr;
-    justify-content: stretch;
-    align-content: space-evenly;
-    row-gap: 24px;
+    grid-template-columns: max-content;
+    justify-content: center;
+    justify-items: center;
+    align-content: center;
+    row-gap: clamp(14px, 2.5svh, 28px);
   }
-  .duets--a .pair:nth-child(2),
-  .duets--b .pair:nth-child(1) {
-    margin-top: 0;
-    justify-self: end;
-  }
-  .duets--single .pair {
-    justify-self: center;
+  .together__frame {
+    aspect-ratio: 5 / 6;
   }
 }
 
-/* Phones & very short screens: chapters may grow taller than the viewport,
-   so snapping relaxes to "proximity" and the scroll-linked drift turns off. */
+/* Phones & very short screens: still lock strictly to 1 viewport per chapter. */
 @media (max-width: 640px), (max-height: 540px) {
-  /* Free, native momentum scrolling: chapters here can outgrow the screen,
-     and any snapping (even "proximity") yanks the page back mid-read. */
-  html {
-    scroll-snap-type: none;
-  }
-  /* Content scrolls under the header here, so give it a soft dark floor. */
   .masthead {
-    padding-bottom: 34px;
+    padding-bottom: 24px;
     background: linear-gradient(to bottom, rgba(10, 8, 9, 0.92), rgba(10, 8, 9, 0.6) 55%, rgba(10, 8, 9, 0));
   }
   .hero__occasion {
@@ -1114,19 +1173,6 @@ html.is-sealed .is-in .mic {
   .hero__dash {
     display: none;
   }
-  .chapter {
-    height: auto;
-    min-height: 100svh;
-    /* grow downward freely, but never sideways (mic glow, wide art) */
-    overflow-x: clip;
-    overflow-y: visible;
-    scroll-snap-stop: normal;
-  }
-  .chapter__inner {
-    min-height: 100svh;
-    transform: none;
-    opacity: 1;
-  }
   .fit {
     container-type: inline-size;
     flex: none;
@@ -1135,45 +1181,45 @@ html.is-sealed .is-in .mic {
     width: 100%;
   }
   .hero__title {
-    font-size: clamp(2.6rem, min(15vw, 15svh), 5.5rem);
+    font-size: clamp(2.4rem, min(14vw, 13.5svh), 5.5rem);
   }
   .twist__title {
-    font-size: clamp(2.9rem, 14vw, 4.5rem);
+    font-size: clamp(2.5rem, min(13vw, 11svh), 4.5rem);
   }
   .countdown__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28px 16px;
+    gap: clamp(14px, 3svh, 28px) 16px;
   }
   .countdown__unit {
-    padding-top: 16px;
+    padding-top: clamp(10px, 2svh, 16px);
   }
   .countdown__value {
-    font-size: clamp(3rem, 17vw, 5rem);
+    font-size: clamp(2.4rem, min(15vw, 11svh), 5rem);
   }
   .duets {
-    /* Both pairs on one screen where the phone allows it; very small
-       screens get an extra stop inside the chapter instead of tiny faces. */
+    --chrome: 100px;
     --pw: min(
-      calc((100vw - var(--gutter) * 2 - var(--amp)) / 2),
-      max(104px, calc(((100svh - var(--top) - var(--bottom) - 32px) / 2 - var(--chrome)) * 0.8))
+      calc((100vw - var(--gutter) * 2 - var(--amp)) / 2.15),
+      calc((100dvh - var(--top) - var(--bottom) - var(--chrome) * 2 - 16px) / 2.65)
     );
-  }
-  .duets .pair,
-  .duets--a .pair:nth-child(2),
-  .duets--b .pair:nth-child(1) {
-    justify-self: center;
+    --tw: min(calc(var(--pw) * 2 + var(--amp)), calc((100dvh - var(--top) - var(--bottom) - var(--chrome) * 2 - 16px) * 0.44));
   }
   .duets__stage {
-    row-gap: 32px;
+    grid-template-columns: max-content;
+    justify-content: center;
+    justify-items: center;
+    row-gap: clamp(12px, 2.2svh, 22px);
   }
   .programme__list {
     grid-auto-flow: row;
     grid-template-rows: none;
   }
+  .programme__list button {
+    padding: clamp(6px, 1.1svh, 12px) 4px;
+  }
   .finale__title br {
     display: none;
   }
-  /* Content-height rows so each chapter's composition stays centred */
   .split,
   .programme {
     grid-template-rows: auto auto;
@@ -1182,36 +1228,29 @@ html.is-sealed .is-in .mic {
   .split__media {
     height: auto;
   }
-  /* Header is hidden during the film, so the controls take its corner. */
   .film__controls {
     top: clamp(18px, 3.8svh, 36px);
     bottom: auto;
   }
-  /* The film keeps exactly one screen, even where chapters may grow. */
-  .chapter--film {
-    height: 100svh;
-    min-height: 0;
-    overflow: hidden;
-  }
-  .chapter--film .chapter__inner {
-    height: 100%;
-    min-height: 0;
-  }
 }
 
-/* Landscape phones: sized from the short height, so a pair never outgrows
-   the screen and two pairs still sit side by side. */
+/* Landscape phones: sized from the short height so all 3 photos still sit side by side. */
 @media (max-height: 540px) and (min-aspect-ratio: 1/1) {
   .duets {
-    --stagger: 0px;
+    --split-gap: clamp(20px, 4vw, 48px);
     --pw: min(
-      calc((100vw - var(--gutter) * 2 - var(--pairs-gap) - var(--amp) * 2) / 4),
-      calc((100svh - var(--top) - var(--bottom) - var(--chrome)) * 0.8)
+      calc((100vw - var(--gutter) * 2 - var(--split-gap) - var(--amp)) / 3.35),
+      calc((100dvh - var(--top) - var(--bottom) - 76px) / 1.62)
     );
+    --tw: calc(var(--pw) * 1.24);
   }
   .duets__stage {
-    grid-template-columns: repeat(2, max-content);
+    grid-template-columns: max-content max-content;
     justify-content: space-between;
+    justify-items: start;
+  }
+  .together__frame {
+    aspect-ratio: 4 / 5;
   }
   .twist__mics {
     width: min(34vw, 62svh);

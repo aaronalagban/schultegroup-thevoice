@@ -17,10 +17,10 @@ import { useCallback, useEffect, useRef } from "react";
  * to the browser.
  */
 
-const DURATION = 1050;
-const WHEEL_THRESHOLD = 24; // px of intent before a move fires
-const GESTURE_GAP = 220; // ms of input silence that ends a gesture
-const SWIPE_MIN = 32; // px of vertical travel for a swipe to count
+const DURATION = 620;
+const WHEEL_THRESHOLD = 18; // px of intent before a move fires
+const GESTURE_GAP = 140; // ms of input silence that ends a gesture
+const SWIPE_MIN = 28; // px of vertical travel for a swipe to count
 const OVERLAP = 0.18; // keep this much of the previous screen when stepping inside a tall chapter
 
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -102,7 +102,7 @@ export function useChapterNav() {
       root.classList.add("is-gliding");
       const distance = end - start;
       const screens = Math.abs(distance) / window.innerHeight;
-      const duration = Math.min(DURATION * 1.6, DURATION + Math.max(0, screens - 1) * 140);
+      const duration = Math.min(DURATION * 1.45, DURATION + Math.max(0, screens - 1) * 90);
       const t0 = performance.now();
       const frame = (now: number) => {
         const p = Math.min(1, (now - t0) / duration);

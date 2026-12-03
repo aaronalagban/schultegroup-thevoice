@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { forwardRef } from "react";
 import { EVENT } from "@/content";
 
@@ -64,7 +65,7 @@ export function Clasp() {
   );
 }
 
-/** The pass: lacquered black stock, foil monogram, wine band, holo strip. */
+/** The pass: lacquered black stock, The Voice logo, wine band, holo strip. */
 export const Pass = forwardRef<HTMLDivElement>(function Pass(_, ref) {
   return (
     <div className="pass" ref={ref} aria-hidden="true">
@@ -76,13 +77,16 @@ export const Pass = forwardRef<HTMLDivElement>(function Pass(_, ref) {
           <span>Duets</span>
         </div>
 
-        <span className="pass__mono" />
-
-        <div className="pass__mark">
-          <span className="pass__mark-a">The Voice</span>
-          <span className="pass__mark-b">
-            of <em>Schulte</em> Group.
-          </span>
+        <div className="pass__logo">
+          <Image
+            src="/media/voice-logo.jpg"
+            alt="The Voice of Schulte Group — Duets"
+            width={910}
+            height={512}
+            sizes="(max-width: 640px) 72vw, 290px"
+            preload
+            draggable={false}
+          />
         </div>
 
         <div className="pass__band">

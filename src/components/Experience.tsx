@@ -139,31 +139,32 @@ export function Experience() {
           </button>
         </section>
 
-        {/* II — First reveal: the logo film, edge to edge, playing as it arrives */}
-        <section className="chapter chapter--film" id="film" data-chapter="film" data-rail={rail("film")} aria-label={MEDIA.logoReveal.title}>
-          <div className="chapter__inner">
-            <Film media={MEDIA.logoReveal} />
+        {/* II — A first glimpse: pure text, hero-style, leading into the logo-reveal film */}
+        <section className="chapter" id="glimpse" data-chapter="glimpse" data-rail={rail("glimpse")} aria-label="A first glimpse">
+          <div className="chapter__inner hero hero--hint">
+            <RevealText className="display hero__title hint__title" text={"It started\nwith a *hint.*"} delay={120} stagger={85} />
+            <span className="hero__rule" data-reveal style={d(700)} />
+            <p className="lead lead--bright hint__lead" data-reveal style={d(840)}>
+              Last week, we gave you a glimpse. Now, the story continues.
+            </p>
           </div>
-          <button type="button" className="cue" aria-label="Next" onClick={() => goTo(2)}>
+          <button type="button" className="cue" aria-label="Next" onClick={() => goTo(2)} data-reveal style={d(1050)}>
             <svg viewBox="0 0 12 20" width="12" height="20" aria-hidden="true">
               <path d="M6 1v17M2 14l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1" />
             </svg>
           </button>
         </section>
 
-        {/* III — The hint: last week's teaser */}
-        <section className="chapter" id="glimpse" data-chapter="glimpse" data-rail={rail("glimpse")} aria-label="A first glimpse">
-          <div className="chapter__inner split">
-            <header className="split__copy">
-              <RevealText className="h2 split__title" text="It started with a hint." delay={120} />
-              <p className="lead split__lead" data-reveal style={d(620)}>
-                Last week, we gave you a glimpse. Now, the story continues.
-              </p>
-            </header>
-            <div className="fit fit--wide split__media" data-reveal style={d(380)}>
-              <MediaFrame media={MEDIA.teaser} />
-            </div>
+        {/* III — First look: the logo film, edge to edge, playing as it arrives */}
+        <section className="chapter chapter--film" id="film" data-chapter="film" data-rail={rail("film")} aria-label={MEDIA.logoReveal.title}>
+          <div className="chapter__inner">
+            <Film media={MEDIA.logoReveal} />
           </div>
+          <button type="button" className="cue" aria-label="Next" onClick={() => goTo(3)}>
+            <svg viewBox="0 0 12 20" width="12" height="20" aria-hidden="true">
+              <path d="M6 1v17M2 14l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1" />
+            </svg>
+          </button>
         </section>
 
         {/* IV — The twist */}
@@ -202,24 +203,24 @@ export function Experience() {
               </p>
             </div>
             <div className="fit fit--wide split__media" data-reveal style={d(400)}>
-              <MediaFrame media={MEDIA.mysteryReveal} />
+              <MediaFrame media={MEDIA.teaser} />
             </div>
           </div>
         </section>
 
-        {/* VI — The voices: programme, then two pairs per screen */}
+        {/* VI — The voices: programme, then one dedicated screen per pair */}
         <section className="chapter" id="voices" data-chapter="voices" data-rail={rail("voices")} aria-label="The line-up">
           <LineupIntro onJump={goToId} />
         </section>
-        {pages.map((_, p) => (
+        {pages.map((entry, p) => (
           <section
-            key={p}
+            key={entry.n}
             className="chapter"
             id={pageId(p)}
             data-chapter={pageId(p)}
             data-rail={rail("voices")}
             data-scene={p % 2 === 0 ? "lineup-a" : "lineup-b"}
-            aria-label={`The line-up, part ${p + 1} of ${pages.length}`}
+            aria-label={`Duet ${String(entry.n).padStart(2, "0")}: ${entry.pair.members[0].name} and ${entry.pair.members[1].name}`}
           >
             <LineupPage index={p} pages={pages} />
           </section>

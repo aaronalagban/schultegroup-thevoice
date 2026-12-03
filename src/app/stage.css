@@ -201,14 +201,14 @@
 }
 .stage[data-scene="film"] .beam { --o: 0; }
 
-/* III Glimpse: the light moves right, onto the teaser */
+/* II Glimpse: centered spotlight framing the hero hint before the film drops */
 .stage[data-scene="glimpse"] {
-  --wx: 64vw; --wy: 56vh; --ws: 1.05; --wo: 0.65;
-  --px: 64vw; --py: 66vh; --ps: 1.1; --po: 0.4;
+  --wx: 50vw; --wy: 48vh; --ws: 0.95; --wo: 0.72;
+  --px: 50vw; --py: 54vh; --ps: 1; --po: 0.45;
 }
-.stage[data-scene="glimpse"] .beam--a { --x: 42vw; --r: -12deg; --o: 0.42; }
-.stage[data-scene="glimpse"] .beam--b { --x: 98vw; --r: 16deg; --o: 0.42; }
-.stage[data-scene="glimpse"] .beam--c { --x: 64vw; --r: 0deg; --o: 0; }
+.stage[data-scene="glimpse"] .beam--a { --x: 34vw; --r: -10deg; --o: 0.48; }
+.stage[data-scene="glimpse"] .beam--b { --x: 66vw; --r: 10deg; --o: 0.48; }
+.stage[data-scene="glimpse"] .beam--c { --x: 50vw; --r: 0deg; --o: 0.14; }
 
 /* IV Twist: the full V converging into a pool of light */
 .stage[data-scene="twist"] {
@@ -277,10 +277,10 @@
   .stage[data-scene="twist"] .beam--a { --x: 8vw; --r: -12deg; }
   .stage[data-scene="twist"] .beam--b { --x: 96vw; --r: 10deg; }
   .stage[data-scene="twist"] { --px: 56vw; --py: 70vh; }
-  /* Split chapters stack: the film sits centred under the copy */
-  .stage:is([data-scene="glimpse"], [data-scene="reveal"]) { --wx: 50vw; --px: 50vw; --py: 70vh; }
-  .stage:is([data-scene="glimpse"], [data-scene="reveal"]) .beam--a { --x: 10vw; --r: -14deg; }
-  .stage:is([data-scene="glimpse"], [data-scene="reveal"]) .beam--b { --x: 90vw; --r: 14deg; }
+  /* Split chapter stacks: the film sits centred under the copy */
+  .stage[data-scene="reveal"] { --wx: 50vw; --px: 50vw; --py: 70vh; }
+  .stage[data-scene="reveal"] .beam--a { --x: 10vw; --r: -14deg; }
+  .stage[data-scene="reveal"] .beam--b { --x: 90vw; --r: 14deg; }
   .beam { width: 140vw; margin-left: -70vw; }
 }
 

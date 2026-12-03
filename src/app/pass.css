@@ -283,51 +283,30 @@ html:not(.is-sealed):not(.is-unsealing) .vip {
   }
 }
 
-/* Foil monogram — the seal's serif V, ringed — shifts as the pass turns. */
-.pass__mono {
+/* The Voice logo, printed edge to edge; its stage background melts into
+   the black stock so it reads as part of the card, not a pasted photo. */
+.pass__logo {
   position: relative;
-  flex: none;
-  width: 24cqw;
-  aspect-ratio: 1;
-  margin: auto 0 4.5cqw;
-  background: linear-gradient(
-    115deg,
-    #8c4c57 0%,
-    #f2d9c8 22%,
-    #c99ba0 38%,
-    #7a3a46 52%,
-    #f6e2d4 68%,
-    #b77b84 84%,
-    #8c4c57 100%
-  );
-  background-size: 260% 100%;
-  background-position: calc(50% + var(--tn) * 38%) 0;
-  -webkit-mask: var(--mono-mask) center / contain no-repeat;
-  mask: var(--mono-mask) center / contain no-repeat;
-  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.6));
-  --mono-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='30 32 140 140'%3E%3Ccircle cx='100' cy='102' r='64' fill='none' stroke='%23000' stroke-width='3'/%3E%3Ccircle cx='100' cy='102' r='57' fill='none' stroke='%23000' stroke-width='0.9'/%3E%3Cpath d='M62 66 H93 V68.6 Q87.5 69 86 72 L103 121 L123.5 72.5 Q122 69 116 68.6 V66 H138 V68.6 Q131 69 127.5 75 L103.8 140 H99.6 L74.8 74.5 Q72.5 69 62 68.6 Z'/%3E%3C/svg%3E");
+  align-self: stretch;
+  margin: auto -7.5cqw 0;
+  aspect-ratio: 910 / 512;
+  /* Fade all four edges (the artwork itself sits within ~12–92% height and
+     ~24–76% width, so it stays fully crisp). */
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent, #000 11%, #000 91%, transparent),
+    linear-gradient(to right, transparent, #000 16%, #000 84%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent, #000 11%, #000 91%, transparent),
+    linear-gradient(to right, transparent, #000 16%, #000 84%, transparent);
+  mask-composite: intersect;
 }
-
-.pass__mark {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-family: var(--serif);
-  line-height: 0.98;
-  letter-spacing: -0.03em;
-  text-align: center;
-}
-.pass__mark-a {
-  font-size: 15.5cqw;
-}
-.pass__mark-b {
-  margin-top: 1.2cqw;
-  font-size: 8.4cqw;
-  color: var(--ink-2);
-}
-.pass__mark-b em {
-  color: var(--ink);
+.pass__logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
 }
 
 .pass__band {

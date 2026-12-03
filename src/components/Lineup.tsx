@@ -4,24 +4,18 @@ import { RevealText } from "./RevealText";
 
 /*
  * The line-up spans several full-viewport chapters, sized to the real roster:
- *   1. a programme — every pair listed, each entry jumping to its pair;
- *   2. then two pairs per screen, given identical treatment, in compositions
- *      that alternate (high/low, then low/high) as you scroll.
+ *   1. a programme — every pair listed, each entry jumping to its screen;
+ *   2. then one dedicated screen per pair: the two individual portraits
+ *      (with names and departments) on the left, paired with a third photo
+ *      of them together on the right and their business unit beneath it.
  * Pair numbers follow LINEUP order in content.ts.
  */
 
-export const PAIRS_PER_SCREEN = 2;
+export const PAIRS_PER_SCREEN = 1;
 const pad = (n: number) => String(n).padStart(2, "0");
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
 
-export const lineupPages = () => {
-  const pages: { pairs: { pair: Pair; n: number }[] }[] = [];
-  LINEUP.forEach((pair, i) => {
-    if (i % PAIRS_PER_SCREEN === 0) pages.push({ pairs: [] });
-    pages[pages.length - 1].pairs.push({ pair, n: i + 1 });
-  });
-  return pages;
-};
+export const lineupPages = () => LINEUP.map((pair, i) => ({ pair, n: i + 1 }));
 export const pageId = (p: number) => `voices-${p + 1}`;
 
 /** Monogram from the alphabetic words of a name ("Anna Reyes" → "AR"). */
@@ -47,7 +41,6 @@ function MemberFigure({ m, side }: { m: Member; side: "left" | "right" }) {
       </div>
       <figcaption className="member__caption">
         <span className="member__name">{m.name}</span>
-        {m.team && <span className="member__team">{m.team}</span>}
       </figcaption>
     </figure>
   );
@@ -71,10 +64,35 @@ function PairBlock({ pair, n, delay }: { pair: Pair; n: number; delay: number })
   );
 }
 
+function TogetherFigure({ pair, delay }: { pair: Pair; delay: number }) {
+  const title = pairTitle(pair);
+  return (
+    <figure className="together" data-reveal style={d(delay)}>
+      <div className="together__frame">
+        {pair.togetherPhoto ? (
+          <Image src={pair.togetherPhoto} alt={`${title} together`} fill sizes="(max-width: 960px) 86vw, 42vw" />
+        ) : (
+          <span className="together__mono" aria-hidden="true">
+            <span>{initials(pair.members[0].name)}</span>
+            <em>&amp;</em>
+            <span>{initials(pair.members[1].name)}</span>
+          </span>
+        )}
+      </div>
+      {pair.businessUnit && (
+        <figcaption className="together__caption">
+          <span className="together__label">Business unit</span>
+          <span className="together__unit">{pair.businessUnit}</span>
+        </figcaption>
+      )}
+    </figure>
+  );
+}
+
 /** Programme chapter: title, and every pair listed with a jump to its screen. */
 export function LineupIntro({ onJump }: { onJump: (id: string) => void }) {
   const total = LINEUP.length;
-  const cols = total > 7 ? 2 : 1;
+  const cols = total > 5 ? 2 : 1;
   return (
     <div className="chapter__inner programme">
       <div className="programme__copy">
@@ -93,7 +111,7 @@ export function LineupIntro({ onJump }: { onJump: (id: string) => void }) {
         >
           {LINEUP.map((pair, i) => (
             <li key={i}>
-              <button type="button" onClick={() => onJump(pageId(Math.floor(i / PAIRS_PER_SCREEN)))}>
+              <button type="button" onClick={() => onJump(pageId(i))}>
                 <span className="programme__no">{pad(i + 1)}</span>
                 <span className="programme__names">
                   <span>{pair.members[0].name}</span>
@@ -114,16 +132,14 @@ export function LineupIntro({ onJump }: { onJump: (id: string) => void }) {
   );
 }
 
-/** One screen of the line-up: up to two pairs, alternating composition. */
+/** Dedicated screen for one duet: 2 individual portraits on the left, together photo + business unit on the right. */
 export function LineupPage({ index, pages }: { index: number; pages: ReturnType<typeof lineupPages> }) {
-  const page = pages[index];
-  const variant = index % 2 === 0 ? "a" : "b";
+  const { pair, n } = pages[index];
   return (
-    <div className={`chapter__inner duets duets--${variant} ${page.pairs.length === 1 ? "duets--single" : ""}`}>
+    <div className="chapter__inner duets">
       <div className="duets__stage">
-        {page.pairs.map(({ pair, n }, i) => (
-          <PairBlock key={n} pair={pair} n={n} delay={150 + i * 220} />
-        ))}
+        <PairBlock pair={pair} n={n} delay={150} />
+        <TogetherFigure pair={pair} delay={360} />
       </div>
     </div>
   );
